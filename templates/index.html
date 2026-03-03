@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>osquery Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <nav class="topbar">
+      <div class="topbar-left">
+        <svg class="logo-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>
+        </svg>
+        <span class="logo-text">osquery <span class="logo-sub">Explorer</span></span>
+      </div>
+      <div class="topbar-right">
+        <span id="status-badge" class="badge badge-checking">
+          <span class="badge-dot"></span>
+          <span class="badge-label">checking</span>
+        </span>
+      </div>
+    </nav>
+
+    <div class="layout">
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+
+        <!-- Quick Queries -->
+        <div class="sidebar-block">
+          <div class="sidebar-heading">Quick Queries</div>
+
+          <div class="category">
+            <button class="category-toggle" data-target="cat-system">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              System
+              <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="category-items" id="cat-system">
+              <button class="preset-btn" data-query="SELECT hostname, cpu_brand, cpu_physical_cores, physical_memory, hardware_model, hardware_serial FROM system_info;">System Info</button>
+              <button class="preset-btn" data-query="SELECT name, version, build, platform FROM os_version;">OS Version</button>
+              <button class="preset-btn" data-query="SELECT days, hours, minutes FROM uptime;">Uptime</button>
+              <button class="preset-btn" data-query="SELECT * FROM cpu_info;">CPU Info</button>
+              <button class="preset-btn" data-query="SELECT * FROM memory_info;">Memory Info</button>
+            </div>
+          </div>
+
+          <div class="category">
+            <button class="category-toggle" data-target="cat-processes">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Processes
+              <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="category-items" id="cat-processes">
+              <button class="preset-btn" data-query="SELECT pid, name, path, uid, resident_size FROM processes ORDER BY resident_size DESC LIMIT 50;">Top by RAM</button>
+              <button class="preset-btn" data-query="SELECT pid, name, path, cmdline, uid FROM processes ORDER BY pid DESC LIMIT 100;">All Processes</button>
+              <button class="preset-btn" data-query="SELECT pid, name, path, cmdline FROM processes WHERE uid = 0 ORDER BY pid;">Root Processes</button>
+            </div>
+          </div>
+
+          <div class="category">
+            <button class="category-toggle" data-target="cat-network">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v3M5 16l7-5 7 5"/></svg>
+              Network
+              <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="category-items" id="cat-network">
+              <button class="preset-btn" data-query="SELECT pid, port, protocol, address, processes.name FROM listening_ports JOIN processes USING (pid) ORDER BY port;">Listening Ports</button>
+              <button class="preset-btn" data-query="SELECT pid, fd, socket, remote_address, remote_port, local_address, local_port, processes.name FROM process_open_sockets JOIN processes USING (pid) WHERE remote_address != '' ORDER BY remote_address;">Open Connections</button>
+              <button class="preset-btn" data-query="SELECT * FROM dns_resolvers;">DNS Resolvers</button>
+              <button class="preset-btn" data-query="SELECT * FROM interface_addresses;">Network Interfaces</button>
+            </div>
+          </div>
+
+          <div class="category">
+            <button class="category-toggle" data-target="cat-users">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Users &amp; Groups
+              <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="category-items" id="cat-users">
+              <button class="preset-btn" data-query="SELECT uid, gid, username, description, directory, shell FROM users ORDER BY uid;">User Accounts</button>
+              <button class="preset-btn" data-query="SELECT type, tty, host, time, pid, username FROM logged_in_users;">Logged-in Users</button>
+              <button class="preset-btn" data-query="SELECT * FROM groups ORDER BY gid;">Groups</button>
+            </div>
+          </div>
+
+          <div class="category">
+            <button class="category-toggle" data-target="cat-security">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Security
+              <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="category-items" id="cat-security">
+              <button class="preset-btn" data-query="SELECT name, path, args, type, source, status FROM startup_items ORDER BY type, name;">Startup Items</button>
+              <button class="preset-btn" data-query="SELECT name, path, bundle_version, last_opened_time FROM apps ORDER BY name;">Installed Apps</button>
+              <button class="preset-btn" data-query="SELECT * FROM safari_extensions;">Safari Extensions</button>
+              <button class="preset-btn" data-query="SELECT * FROM certificates LIMIT 50;">Certificates</button>
+              <button class="preset-btn" data-query="SELECT * FROM system_extensions;">System Extensions</button>
+            </div>
+          </div>
+
+          <div class="category">
+            <button class="category-toggle" data-target="cat-hardware">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+              Hardware
+              <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="category-items" id="cat-hardware">
+              <button class="preset-btn" data-query="SELECT usb_address, usb_port, vendor, version, model, serial FROM usb_devices;">USB Devices</button>
+              <button class="preset-btn" data-query="SELECT * FROM disk_info;">Disk Info</button>
+              <button class="preset-btn" data-query="SELECT * FROM battery;">Battery</button>
+              <button class="preset-btn" data-query="SELECT * FROM temperature_sensors;">Temperature Sensors</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tables -->
+        <div class="sidebar-block sidebar-tables">
+          <div class="sidebar-heading">Tables</div>
+          <div class="table-search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="table-search" type="text" placeholder="Filter tables…" autocomplete="off" />
+          </div>
+          <div id="table-list" class="table-list">
+            <span class="muted-label">Loading…</span>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- Main -->
+      <main class="main">
+
+        <div class="query-panel">
+          <div class="query-editor-wrap">
+            <textarea id="query-input" spellcheck="false" placeholder="SELECT * FROM system_info;"></textarea>
+          </div>
+          <div class="query-toolbar">
+            <button id="run-btn" class="btn-run">
+              <svg id="run-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <svg id="spin-icon" class="spinner hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-9-9"/></svg>
+              <span id="run-label">Run</span>
+            </button>
+            <button id="clear-btn" class="btn-ghost">Clear</button>
+            <span class="kbd-hint"><kbd>⌘</kbd><kbd>↵</kbd></span>
+          </div>
+        </div>
+
+        <div id="results-area" class="results-area">
+          <div class="empty-state">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+            <p>Run a query to explore your system</p>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
